@@ -2,43 +2,67 @@ package at.aau.serg.exercises.dronelogic;
 
 public class Drone {
 
-    public String serialNumber;
+    private String serialNumber;
 
-    public Integer firmwareVersion;
+    private Integer firmwareVersion;
 
     /**
      * Allowed types: Surveyor, Guardian, Courier
      */
-    public String droneType;
+    private String droneType;
 
-    public double payload;
+    private double payload;
 
     /**
      * Used for scan and high-altitude modes, low-altitude ignores this value
      */
-    public int operationRange;
+    private int operationRange;
 
     /**
      * 1 := lowAltitude (guardian always has this disabled)
      * 2 := highAltitude
      * 3 := scan (only surveyor has this, always)
      */
-    public short operationMode;
+    private short operationMode;
 
     /**
      * None (null), thermal, camera, jammer, medical
      */
-    public String payloadEffect;
+    private String payloadEffect;
 
     /**
      * Indicates if a guardian currently has their shield mode enabled
      */
-    public boolean shieldModeEnabled;
+    private boolean shieldModeEnabled;
 
     /**
      * Available battery of surveyor
      */
-    public int battery;
+    private int battery;
+
+public String getSerialNumber() {
+return serialNumber;
+}
+
+public void setSerialNumber(String serialNumber) {
+this.serialNumber = serialNumber;
+}
+
+public Integer getFirmwareVersion() {
+return firmwareVersion;
+}
+
+public void setFirmwareVersion(Integer firmwareVersion) {
+this.firmwareVersion = firmwareVersion;
+}
+
+public String getDroneType() {
+return droneType;
+}
+
+public void setDroneType(String droneType) {
+this.droneType = droneType;
+}
 
     public String getDescription() {
         switch (droneType) {
@@ -54,6 +78,6 @@ public class Drone {
     }
 
     public boolean isCertified() {
-        return firmwareVersion.equals(12);
+return firmwareVersion != null && firmwareVersion == 12;
     }
 }
