@@ -2,6 +2,12 @@ package at.aau.serg.exercises.dronelogic;
 
 public class Drone {
 
+public enum DroneType {
+SURVEYOR,
+GUARDIAN,
+COURIER
+}
+
     private String serialNumber;
 
     private Integer firmwareVersion;
@@ -9,7 +15,8 @@ public class Drone {
     /**
      * Allowed types: Surveyor, Guardian, Courier
      */
-    private String droneType;
+
+private DroneType droneType;
 
     private double payload;
 
@@ -56,26 +63,31 @@ public void setFirmwareVersion(Integer firmwareVersion) {
 this.firmwareVersion = firmwareVersion;
 }
 
-public String getDroneType() {
+public DroneType getDroneType() {
 return droneType;
 }
 
-public void setDroneType(String droneType) {
+public void setDroneType(DroneType droneType) {
 this.droneType = droneType;
 }
 
-    public String getDescription() {
-        switch (droneType) {
-            case "Surveyor":
-                return "Surveyor: A drone specialized in scanning and mapping areas.";
-            case "Guardian":
-                return "Guardian: A drone designed to patrol and protect zones.";
-            case "Courier":
-                return "Courier: A drone optimized for fast package delivery.";
-            default:
-                throw new IllegalStateException("Unexpected drone type: " + droneType);
+
+public String getDescription() {
+if (droneType == null) {
+throw new IllegalStateException("Drone type must not be null");
+}
+
+switch (droneType) {
+case SURVEYOR:
+return "Surveyor: A drone specialized in scanning and mapping areas.";
+case GUARDIAN:
+return "Guardian: A drone designed to patrol and protect zones.";
+case COURIER:
+return "Courier: A drone optimized for fast package delivery.";
+default:
+throw new IllegalStateException("Unexpected drone type: " + droneType);
+}
         }
-    }
 
     public boolean isCertified() {
 return firmwareVersion != null && firmwareVersion == 12;
