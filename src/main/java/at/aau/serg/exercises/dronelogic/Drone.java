@@ -58,6 +58,41 @@ private PayloadEffect payloadEffect;
      */
     private int battery;
 
+public int getBattery() {
+return battery;
+}
+
+public void setBattery(int battery) {
+if (droneType != DroneType.SURVEYOR) {
+throw new IllegalStateException("Only SURVEYOR uses battery");
+}
+this.battery = battery;
+}
+
+
+public int getOperationRange() {
+return operationRange;
+}
+
+public void setOperationRange(int operationRange) {
+if (operationMode == OperationMode.LOW_ALTITUDE) {
+this.operationRange = 0; // ignored
+return;
+}
+this.operationRange = operationRange;
+}
+
+public boolean isShieldModeEnabled() {
+return shieldModeEnabled;
+}
+
+public void setShieldModeEnabled(boolean shieldModeEnabled) {
+if (droneType != DroneType.GUARDIAN) {
+throw new IllegalStateException("Only GUARDIAN can enable shield mode");
+}
+this.shieldModeEnabled = shieldModeEnabled;
+}
+
 public String getSerialNumber() {
 return serialNumber;
 }
@@ -87,15 +122,40 @@ return droneType;
 }
 
 public void setDroneType(DroneType droneType) {
+if (droneType == null) {
+throw new IllegalArgumentException("Drone type must not be null");
+}
 this.droneType = droneType;
 }
+
 
 public OperationMode getOperationMode() {
 return operationMode;
 }
 
 public void setOperationMode(OperationMode operationMode) {
+if (operationMode == null) {
+throw new IllegalArgumentException("operationMode must not be null");
+}
+if (droneType == null) {
+throw new IllegalStateException("droneType must be set before operationMode");
+}
+
+if (droneType == DroneType.SURVEYOR && operationMode != OperationMode.SCAN) {
+throw new IllegalStateException("Surveyor must always be in SCAN mode");
+}
+if (droneType == DroneType.COURIER && operationMode == OperationMode.SCAN) {
+throw new IllegalStateException("Courier cannot use SCAN mode");
+}
+if (droneType == DroneType.GUARDIAN && operationMode == OperationMode.LOW_ALTITUDE) {
+throw new IllegalStateException("Guardian cannot use LOW_ALTITUDE mode");
+}
+
 this.operationMode = operationMode;
+
+if (operationMode == OperationMode.LOW_ALTITUDE) {
+this.operationRange = 0;
+}
 }
 
 
