@@ -12,6 +12,10 @@ public enum OperationMode {
 LOW_ALTITUDE, HIGH_ALTITUDE, SCAN
 }
 
+public enum PayloadEffect {
+NONE, THERMAL, CAMERA, JAMMER, MEDICAL
+}
+
     private String serialNumber;
 
     private Integer firmwareVersion;
@@ -40,7 +44,9 @@ private OperationMode operationMode;
     /**
      * None (null), thermal, camera, jammer, medical
      */
-    private String payloadEffect;
+
+private PayloadEffect payloadEffect;
+
 
     /**
      * Indicates if a guardian currently has their shield mode enabled
@@ -64,6 +70,14 @@ public Integer getFirmwareVersion() {
 return firmwareVersion;
 }
 
+public PayloadEffect getPayloadEffect() {
+return payloadEffect;
+}
+
+public void setPayloadEffect(PayloadEffect payloadEffect) {
+this.payloadEffect = payloadEffect;
+}
+
 public void setFirmwareVersion(Integer firmwareVersion) {
 this.firmwareVersion = firmwareVersion;
 }
@@ -83,6 +97,7 @@ return operationMode;
 public void setOperationMode(OperationMode operationMode) {
 this.operationMode = operationMode;
 }
+
 
 public String getDescription() {
 if (droneType == null) {
