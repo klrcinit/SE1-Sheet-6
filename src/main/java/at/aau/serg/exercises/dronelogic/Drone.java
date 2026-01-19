@@ -8,6 +8,10 @@ GUARDIAN,
 COURIER
 }
 
+public enum OperationMode {
+LOW_ALTITUDE, HIGH_ALTITUDE, SCAN
+}
+
     private String serialNumber;
 
     private Integer firmwareVersion;
@@ -30,7 +34,8 @@ private DroneType droneType;
      * 2 := highAltitude
      * 3 := scan (only surveyor has this, always)
      */
-    private short operationMode;
+
+private OperationMode operationMode;
 
     /**
      * None (null), thermal, camera, jammer, medical
@@ -71,6 +76,13 @@ public void setDroneType(DroneType droneType) {
 this.droneType = droneType;
 }
 
+public OperationMode getOperationMode() {
+return operationMode;
+}
+
+public void setOperationMode(OperationMode operationMode) {
+this.operationMode = operationMode;
+}
 
 public String getDescription() {
 if (droneType == null) {
