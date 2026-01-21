@@ -19,8 +19,13 @@ public class GameBoard {
     }
 
     private void initialize(List<Enemy> enemies) {
-        // Initialize the board with random field types
         Random random = new Random();
+        initializeBoard(random);
+        printBoard();
+        placeEnemies(enemies, random);
+    }
+
+    private void initializeBoard(Random random) {
         for (int row = 0; row < 5; row++) {
             for (int col = 0; col < 5; col++) {
                 board[row][col] = Type.values()[random.nextInt(Type.values().length)];
@@ -37,37 +42,44 @@ public class GameBoard {
                         damageMultiplier[row][col] = 2;
                         break;
                     default:
-                        //defaults have been set
                         break;
                 }
+            }
+        }
+    }
 
-
+    private void printBoard() {
+        for (int row = 0; row < 5; row++) {
+            for (int col = 0; col < 5; col++) {
                 System.out.print(board[row][col] + ", ");
             }
             System.out.println();
         }
+    }
 
-        // place the enemies
+    private void placeEnemies(List<Enemy> enemies, Random random) {
         for (int i = 0; i < enemies.size(); i++) {
             Enemy enemy = enemies.get(i);
+
             if (enemy.health == 0) {
                 continue;
-            } else {
-                var x = random.nextInt(5);
-                var y = random.nextInt(5);
-                enemy.pos = new Position(x, y);
+            }
 
-                if (enemy.type == Enemy.EnemyType.BOSS) {
-                    enemy.damageMult = damageMultiplier[x][y] * 1.5;
-                    enemy.speedMult = walkingmultiplier[x][y] * 1.5;
-                } else {
-                    enemy.damageMult = damageMultiplier[x][y];
-                    enemy.speedMult = walkingmultiplier[x][y];
-                }
+            int x = random.nextInt(5);
+            int y = random.nextInt(5);
+            enemy.pos = new Position(x, y);
+
+            if (enemy.type == Enemy.EnemyType.BOSS) {
+                enemy.damageMult = damageMultiplier[x][y] * 1.5;
+                enemy.speedMult = walkingmultiplier[x][y] * 1.5;
+            } else {
+                enemy.damageMult = damageMultiplier[x][y];
+                enemy.speedMult = walkingmultiplier[x][y];
             }
         }
-
     }
+
+
 
     // Enum for the field types
     public enum Type {
