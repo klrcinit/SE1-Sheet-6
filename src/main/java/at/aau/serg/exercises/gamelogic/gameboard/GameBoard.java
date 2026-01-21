@@ -25,24 +25,22 @@ public class GameBoard {
             for (int col = 0; col < 5; col++) {
                 board[row][col] = Type.values()[random.nextInt(Type.values().length)];
 
+                walkingmultiplier[row][col] = 1;
+                damageMultiplier[row][col] = 1;
+
                 switch (board[row][col]) {
-                    case GRASS:
-                    case ROCK:
-                        walkingmultiplier[row][col] = 1;
-                        damageMultiplier[row][col] = 1;
-                        break;
                     case WOODS:
-                        walkingmultiplier[row][col] = .7;
+                        walkingmultiplier[row][col] = 0.7;
                         damageMultiplier[row][col] = 1.2;
                         break;
                     case SPECIAL:
                         damageMultiplier[row][col] = 2;
                         break;
                     default:
-                        walkingmultiplier[row][col] = 1;
-                        damageMultiplier[row][col] = 1;
+                        //defaults have been set
                         break;
                 }
+
 
                 System.out.print(board[row][col] + ", ");
             }
