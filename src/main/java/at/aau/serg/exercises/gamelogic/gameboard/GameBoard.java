@@ -61,24 +61,17 @@ public class GameBoard {
         for (int i = 0; i < enemies.size(); i++) {
             Enemy enemy = enemies.get(i);
 
-            if (enemy.health == 0) {
+            if (!enemy.isAlive()) {
                 continue;
             }
 
             int x = random.nextInt(5);
             int y = random.nextInt(5);
-            enemy.pos = new Position(x, y);
+            enemy.setPos(new Position(x, y));
 
-            if (enemy.type == Enemy.EnemyType.BOSS) {
-                enemy.damageMult = damageMultiplier[x][y] * 1.5;
-                enemy.speedMult = walkingmultiplier[x][y] * 1.5;
-            } else {
-                enemy.damageMult = damageMultiplier[x][y];
-                enemy.speedMult = walkingmultiplier[x][y];
-            }
+            enemy.applyFieldMultipliers(damageMultiplier[x][y], walkingmultiplier[x][y]);
         }
     }
-
 
 
     // Enum for the field types
