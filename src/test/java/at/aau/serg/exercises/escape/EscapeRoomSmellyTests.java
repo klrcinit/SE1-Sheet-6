@@ -43,22 +43,26 @@ public class EscapeRoomSmellyTests {
     }
 
     @Test
-    void giantEverythingTest() {
+    void wrongCodes_increaseFailedAttempts() {
         Token token = vault.issueToken("Team A", "pharaoh");
 
-        boolean a = vault.attemptUnlock("Team A", token, "WRONG");
-        boolean b = vault.attemptUnlock("Team A", token, "ALSO WRONG");
-        boolean c = vault.attemptUnlock("Team A", token, "NOPE");
+        assertFalse(vault.attemptUnlock("Team A", token, "WRONG"));
+        assertFalse(vault.attemptUnlock("Team A", token, "ALSO WRONG"));
 
-        assertFalse(a);
-        assertFalse(b);
-        assertFalse(c);
+        assertEquals(2, vault.failedAttempts());
+    }
 
-        boolean d = vault.attemptUnlock("Team A", token, token.getCode());
-        assertEquals(false, d);
+    @Test
+    void afterThreeFailures_vaultLocksOutAndDeniesEvenCorrectCode() {
+        Token token = vault.issueToken("Team A", "pharaoh");
 
-        assertTrue(vault.failedAttempts() >= 0);
-        assertNotNull(vault.lockoutUntil());
+        assertFalse(vault.attemptUnlock("Team A", token, "WRONG"));
+        assertFalse(vault.attemptUnlock("Team A", token, "ALSO WRONG"));
+        assertFalse(vault.attemptUnlock("Team A", token, "NOPE"));
+
+        assertFalse(vault.attemptUnlock("Team A", token, token.getCode()));
+
+        assertTrue(vault.lockoutUntil().isAfter(clock.instant()));
     }
 
     @Test
