@@ -33,16 +33,13 @@ public class EscapeRoomSmellyTests {
     }
 
     @Test
-    void test1() throws Exception {
-        Thread.sleep(5);
+    void unlockWithCorrectCode_succeeds(){
 
         Token token = vault.issueToken("Team Rocket", "skull");
         boolean ok = vault.attemptUnlock("Team Rocket", token, token.getCode());
 
-        assertTrue(ok || !ok);
-        assertNotNull(ok);
-
-        assertTrue(audit.events().size() > 0);
+        assertTrue(ok);
+        assertFalse(audit.events().isEmpty());
     }
 
     @Test
