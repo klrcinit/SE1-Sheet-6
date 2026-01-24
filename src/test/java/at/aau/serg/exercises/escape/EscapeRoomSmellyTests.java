@@ -65,18 +65,6 @@ public class EscapeRoomSmellyTests {
         assertTrue(vault.lockoutUntil().isAfter(clock.instant()));
     }
 
-    @Test
-    void randomFuzz() {
-        Random r = new Random();
-        String team = "Team-" + r.nextInt(9999);
-        String theme = r.nextBoolean() ? "skull" : "mummy";
-
-        Token token = vault.issueToken(team, theme);
-        String typed = r.nextBoolean() ? token.getCode() : "garbage";
-        boolean ok = vault.attemptUnlock(team, token, typed);
-
-        assertTrue(ok == true || ok == false);
-    }
 
     @Test
     void testThrow() {
