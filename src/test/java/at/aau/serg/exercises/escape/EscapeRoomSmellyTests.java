@@ -8,17 +8,27 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class EscapeRoomSmellyTests {
-    static EscapeRoomVault vault;
-    static InMemoryAuditLog audit;
+    private EscapeRoomVault vault;
+    private InMemoryAuditLog audit;
+    private Clock clock;
+    private Random random;
 
-    static Clock clock = Clock.systemDefaultZone();
-    static Random random = new Random();
-
-    @BeforeAll
-    static void init() {
+    @BeforeEach
+    void init() {
         audit = new InMemoryAuditLog();
+        clock = Clock.fixed(
+                Instant.parse("2026-01-24T12:00:00Z"),
+                ZoneOffset.UTC
+        );
 
-        Config cfg = new Config(Duration.ofSeconds(45), 3, Duration.ofSeconds(30));
+        random = new Random(0);
+
+        Config cfg = new Config(
+                Duration.ofSeconds(45),
+                3,
+                Duration.ofSeconds(30)
+        );
+
         vault = new EscapeRoomVault(cfg, clock, random, audit);
     }
 
