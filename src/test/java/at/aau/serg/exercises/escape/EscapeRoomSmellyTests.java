@@ -67,12 +67,9 @@ public class EscapeRoomSmellyTests {
 
 
     @Test
-    void testThrow() {
-        try {
-            vault.issueToken("", "skull");
-        } catch (Exception e) {
-            assertTrue(true);
-        }
+    void issueToken_withBlankTeam_throwsException() {
+        assertThrows(IllegalArgumentException.class,
+                () -> vault.issueToken("", "skull"));
     }
 
     @Test
