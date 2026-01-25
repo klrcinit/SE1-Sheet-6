@@ -94,8 +94,5 @@ public class EscapeRoomSmellyTests {
         assertTrue(details.contains("code=" + token.getCode()));
         assertTrue(details.contains("expiresAt="));
     }
-
-    @AfterEach
-    void teardown() {
-    }
 }
+
