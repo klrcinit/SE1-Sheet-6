@@ -33,78 +33,66 @@ public class EscapeRoomSmellyTests {
     }
 
     @Test
-    void test1() throws Exception {
-        Thread.sleep(5);
+    void unlockWithCorrectCode_succeeds(){
 
         Token token = vault.issueToken("Team Rocket", "skull");
         boolean ok = vault.attemptUnlock("Team Rocket", token, token.getCode());
 
-        assertTrue(ok || !ok);
-        assertNotNull(ok);
-
-        assertTrue(audit.events().size() > 0);
+        assertTrue(ok);
+        assertFalse(audit.events().isEmpty());
     }
 
     @Test
-    void giantEverythingTest() {
+    void wrongCodes_increaseFailedAttempts() {
         Token token = vault.issueToken("Team A", "pharaoh");
 
-        boolean a = vault.attemptUnlock("Team A", token, "WRONG");
-        boolean b = vault.attemptUnlock("Team A", token, "ALSO WRONG");
-        boolean c = vault.attemptUnlock("Team A", token, "NOPE");
+        assertFalse(vault.attemptUnlock("Team A", token, "WRONG"));
+        assertFalse(vault.attemptUnlock("Team A", token, "ALSO WRONG"));
 
-        assertFalse(a);
-        assertFalse(b);
-        assertFalse(c);
-
-        boolean d = vault.attemptUnlock("Team A", token, token.getCode());
-        assertEquals(false, d);
-
-        assertTrue(vault.failedAttempts() >= 0);
-        assertNotNull(vault.lockoutUntil());
+        assertEquals(2, vault.failedAttempts());
     }
 
     @Test
-    void randomFuzz() {
-        Random r = new Random();
-        String team = "Team-" + r.nextInt(9999);
-        String theme = r.nextBoolean() ? "skull" : "mummy";
+    void afterThreeFailures_vaultLocksOutAndDeniesEvenCorrectCode() {
+        Token token = vault.issueToken("Team A", "pharaoh");
 
-        Token token = vault.issueToken(team, theme);
-        String typed = r.nextBoolean() ? token.getCode() : "garbage";
-        boolean ok = vault.attemptUnlock(team, token, typed);
+        assertFalse(vault.attemptUnlock("Team A", token, "WRONG"));
+        assertFalse(vault.attemptUnlock("Team A", token, "ALSO WRONG"));
+        assertFalse(vault.attemptUnlock("Team A", token, "NOPE"));
 
-        assertTrue(ok == true || ok == false);
+        assertFalse(vault.attemptUnlock("Team A", token, token.getCode()));
+
+        assertTrue(vault.lockoutUntil().isAfter(clock.instant()));
+    }
+
+
+    @Test
+    void issueToken_withBlankTeam_throwsException() {
+        assertThrows(IllegalArgumentException.class,
+                () -> vault.issueToken("", "skull"));
     }
 
     @Test
-    void testThrow() {
-        try {
-            vault.issueToken("", "skull");
-        } catch (Exception e) {
-            assertTrue(true);
-        }
-    }
+    void expiredToken_isDenied() {
+        Token expired = new Token("SKULL-0001", clock.instant().minusSeconds(1));
 
-    @Test
-    void expiryTest() {
-        Token expired = new Token("SKULL-0001", Instant.now().minusSeconds(1));
         boolean ok = vault.attemptUnlock("Team Z", expired, "SKULL-0001");
-        assertTrue(ok || !ok);
+
+        assertFalse(ok);
     }
 
     @Test
-    void auditStringChecks() {
+    void issueToken_writesAuditEventWithCodeAndExpiry() {
         Token token = vault.issueToken("Team B", "skull");
-        String details = audit.events().get(audit.events().size() - 1).getDetails();
 
-        // Overspecified + weak checks
+        AuditEvent last = audit.events().get(audit.events().size() - 1);
+
+        assertEquals("ISSUE", last.getAction());
+        assertEquals("Team B", last.getTeam());
+
+        String details = last.getDetails();
         assertTrue(details.contains("code=" + token.getCode()));
         assertTrue(details.contains("expiresAt="));
-        assertTrue(details.length() > 10);
-    }
-
-    @AfterEach
-    void teardown() {
     }
 }
+
