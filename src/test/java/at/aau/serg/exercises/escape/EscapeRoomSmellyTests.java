@@ -73,10 +73,12 @@ public class EscapeRoomSmellyTests {
     }
 
     @Test
-    void expiryTest() {
-        Token expired = new Token("SKULL-0001", Instant.now().minusSeconds(1));
+    void expiredToken_isDenied() {
+        Token expired = new Token("SKULL-0001", clock.instant().minusSeconds(1));
+
         boolean ok = vault.attemptUnlock("Team Z", expired, "SKULL-0001");
-        assertTrue(ok || !ok);
+
+        assertFalse(ok);
     }
 
     @Test
