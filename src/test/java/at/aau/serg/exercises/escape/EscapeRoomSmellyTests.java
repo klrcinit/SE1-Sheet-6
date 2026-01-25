@@ -82,14 +82,17 @@ public class EscapeRoomSmellyTests {
     }
 
     @Test
-    void auditStringChecks() {
+    void issueToken_writesAuditEventWithCodeAndExpiry() {
         Token token = vault.issueToken("Team B", "skull");
-        String details = audit.events().get(audit.events().size() - 1).getDetails();
 
-        // Overspecified + weak checks
+        AuditEvent last = audit.events().get(audit.events().size() - 1);
+
+        assertEquals("ISSUE", last.getAction());
+        assertEquals("Team B", last.getTeam());
+
+        String details = last.getDetails();
         assertTrue(details.contains("code=" + token.getCode()));
         assertTrue(details.contains("expiresAt="));
-        assertTrue(details.length() > 10);
     }
 
     @AfterEach
